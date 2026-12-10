@@ -1,0 +1,30 @@
+# Blueprint do Render: cria o banco PostgreSQL e a API (Docker) de uma vez
+databases:
+  - name: medpro-db
+    plan: free
+    databaseName: medpro_api
+    user: medpro
+
+services:
+  - type: web
+    name: medpro-api
+    runtime: docker
+    plan: free
+    envVars:
+      # A URL JDBC é montada a partir de host/porta/nome (ver application.properties)
+      - key: DB_HOST
+        fromDatabase: { name: medpro-db, property: host }
+      - key: DB_PORT
+        fromDatabase: { name: medpro-db, property: port }
+      - key: DB_NAME
+        fromDatabase: { name: medpro-db, property: database }
+      - key: DB_USER
+        fromDatabase: { name: medpro-db, property: user }
+      - key: DB_PASSWORD
+        fromDatabase: { name: medpro-db, property: password }
+      - key: JWT_SECRET
+        generateValue: true
+      - key: TZ
+        value: America/Sao_Paulo
+      - key: JAVA_TOOL_OPTIONS
+        value: -Duser.timezone=America/Sao_Paulo -XX:MaxRAMPercentage=75
