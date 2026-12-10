@@ -1,33 +1,36 @@
 services:
   db:
-    image: postgres:15
-    container_name: postgres_sistema
+    image: postgres:16
+    container_name: medpro_db
     environment:
-      POSTGRES_USER: usuario
-      POSTGRES_PASSWORD: senha123
-      POSTGRES_DB: sistema_vendas
+      POSTGRES_USER: medpro
+      POSTGRES_PASSWORD: medpro123
+      POSTGRES_DB: medpro_api
     ports:
-      - "5433:5432"
+      - "5440:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - medpro_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U usuario -d sistema_vendas"]
+      test: ["CMD-SHELL", "pg_isready -U medpro -d medpro_api"]
       interval: 5s
       timeout: 5s
       retries: 10
 
   app:
     build: .
-    container_name: sistema_vendas_app
+    container_name: medpro_api
     depends_on:
       db:
         condition: service_healthy
     environment:
-      DB_URL: jdbc:postgresql://db:5432/sistema_vendas
-      DB_USER: usuario
-      DB_PASSWORD: senha123
+      DB_URL: jdbc:postgresql://db:5432/medpro_api
+      DB_USER: medpro
+      DB_PASSWORD: medpro123
+      JWT_SECRET: 12345678
+      TZ: America/Sao_Paulo
+      JAVA_TOOL_OPTIONS: -Duser.timezone=America/Sao_Paulo
     ports:
       - "8080:8080"
 
 volumes:
-  postgres_data:
+  medpro_data:
