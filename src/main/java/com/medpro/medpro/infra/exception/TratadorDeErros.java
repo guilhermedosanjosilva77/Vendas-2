@@ -26,6 +26,11 @@ public class TratadorDeErros {
         return ResponseEntity.badRequest().body(erros.stream().map(DadosErroValidacao::new).toList());
     }
 
+    @ExceptionHandler(ValidacaoException.class)
+    public ResponseEntity<DadosErro> tratarErroRegraDeNegocio(ValidacaoException e) {
+        return ResponseEntity.badRequest().body(new DadosErro(e.getMessage()));
+    }
+
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<DadosErro> tratarErro401() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new DadosErro("Login ou senha inválidos"));
